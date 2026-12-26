@@ -1,10 +1,11 @@
-from concurrent.futures import ProcessPoolExecutor, as_completed, ThreadPoolExecutor
+import os
+from concurrent.futures import ProcessPoolExecutor, ThreadPoolExecutor, as_completed
+
+import numpy as np
+import pandas as pd
 from pyhive import hive
 from sqlalchemy import create_engine
 from tqdm import tqdm
-import os
-import numpy as np
-import pandas as pd
 
 
 def ratings_aggregator(func_args):

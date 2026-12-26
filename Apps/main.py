@@ -1,7 +1,7 @@
 # main.py
 
-from pylib.json_manager import JsonManager
 import pylib.controller as ctrl
+from pylib.json_manager import JsonManager
 
 
 # 메인 메뉴 함수
