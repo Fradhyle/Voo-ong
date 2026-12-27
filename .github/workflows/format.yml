@@ -41,5 +41,5 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add -A
-          git commit -m "style: format Python code [skip ci]"
+          git commit -m "[Actions] isort와 Black을 이용한 코드 자동 수정"
           git push origin HEAD:${{ github.ref_name }}
