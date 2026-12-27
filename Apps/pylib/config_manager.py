@@ -1,25 +1,47 @@
 """설정 파일 작성 및 읽기와 관련된 작업을 수행하는 모듈입니다.
 이 모듈은 Dictionary 형식의 설정 데이터를 JSON으로 저장하고, JSON 파일을 불러와서 Dictionary 형식으로 돌려줍니다."""
 
+from __future__ import annotations
+
 import json
-from json.decoder import JSONDecodeError
 from pathlib import Path
+from typing import Any
 
 
 class ConfigManager:
-    def __init__(self, config_file=None):
-        self.config_file = config_file or "config.json"
-        self.config = self.load()
+    def __init__(self, config_file: str | Path | None = None) -> None:
+        self.config_file = (
+            Path(config_file) if config_file is not None else Path("config.json")
+        )
+        self.config: dict[str, Any] = {}
+        self.load()
 
-    def load(self):
-        """클래스에 선언된 config_file에서 설정을 불러옵니다."""
-        with open(file=self.config_file, mode="a+", encoding="utf-8") as f:
-            try:
-                self.config = json.load(f)
-            except JSONDecodeError:
-                print("[주의] 설정 파일이 없거나 잘못 되었습니다. 새로 작성합니다.")
-            finally:
+    def load(self) -> dict[str, Any]:
+        """설정 파일에서 JSON을 읽어 dict로 반환하고 self.config를 갱신합니다."""
+        if not self.config_file.exists():
+            self.config = {}
+            return self.config
+
+        try:
+            raw_text = self.config_file.read_text(encoding="utf-8")
+            if not raw_text.strip():
+                self.config = {}
                 return self.config
+            loaded = json.loads(raw_text)
+        except (OSError, json.JSONDecodeError) as exc:
+            print(f"[주의] 설정 파일을 읽을 수 없습니다 ({self.config_file}): {exc}")
+            self.config = {}
+            return self.config
+
+        if not isinstance(loaded, dict):
+            print(
+                f"[주의] 설정 파일의 최상위 구조가 JSON 객체(dict)가 아닙니다: {self.config_file}"
+            )
+            self.config = {}
+            return self.config
+
+        self.config = loaded
+        return self.config
 
     def save(self, config):
         """클래스에 선언된 config_file에 설정을 저장합니다."""
@@ -59,11 +81,6 @@ class ConfigManager:
         self.config["file_path_settings"] = file_path_settings
         self.save(config=self.config)
         return self
-
-    # 네이버 영화 크롤링 관련 주소 저장
-    def save_naver_movie_path(self, address):
-        naver_movie_address = {"naver_movie": address}
-        return naver_movie_address
 
     # User-Agent 정보 저장
     def save_ua_info(self, user_agent):
